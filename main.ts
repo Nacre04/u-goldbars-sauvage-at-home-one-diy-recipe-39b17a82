@@ -37,4 +37,16 @@ const roundTrip = readFileSync(outPath, "utf8");
 if (roundTrip !== ENTRY) {
   throw new Error("round-trip failed: file contents differ from entry");
 }
+// Extra round-trip gates: the file must not end with a trailing newline,
+// and the entry must contain all six required notes (case-insensitive).
+if (roundTrip.endsWith("\n")) {
+  throw new Error("round-trip failed: entry ends with a trailing newline");
+}
+const requiredNotes = ["bergamot", "sichuan pepper", "lavender", "star anise", "ambroxan", "vanilla"];
+const lowerEntry = roundTrip.toLowerCase();
+for (const note of requiredNotes) {
+  if (!lowerEntry.includes(note)) {
+    throw new Error(`round-trip failed: entry is missing required note "${note}"`);
+  }
+}
 console.log(`wrote ${chars} characters to ${outPath}`);
